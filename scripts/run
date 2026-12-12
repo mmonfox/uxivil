@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+cd "$(dirname "$0")/.."
+session="$XDG_DATA_DIRS"
+while true; do
+  RUST_BACKTRACE=1 nix develop -c bash -c 'schemas=$(tr : "\n" <<<"$XDG_DATA_DIRS" | grep /gsettings-schemas/ | paste -sd:); XDG_DATA_DIRS="$schemas:$1" exec ./target/release/uxivil' _ "$session" >>/tmp/uxivil.log 2>&1
+  sleep 0.5
+done

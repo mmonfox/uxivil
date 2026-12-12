@@ -1,0 +1,54 @@
+tick 400
+assert closed
+shot 01-island
+
+open panel
+tick 500
+assert open
+assert page=root
+shot 02-panel
+
+edit on
+tick 500
+assert edit=on
+shot 03-edit
+
+edit grab 152 214
+tick 200
+edit move 400 240
+tick 300
+shot 04-drag-tile
+edit drop
+tick 500
+shot 05-dropped
+
+edit off
+tick 500
+assert edit=off
+
+open settings
+tick 500
+assert page=settings
+shot 06-settings
+
+open files
+tick 600
+assert page=files
+shot 07-files
+
+open cal
+tick 600
+assert page=cal
+shot 08-calendar
+
+open launcher
+tick 600
+assert page=apps
+type fi
+tick 600
+shot 09-launcher
+
+close
+tick 600
+assert closed
+shot 10-closed

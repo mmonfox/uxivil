@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[ $# -gt 0 ] || { sed -n '2,3p' "$0"; exit 2; }
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+[ -d "$XDG_RUNTIME_DIR" ] || { echo "no XDG_RUNTIME_DIR at $XDG_RUNTIME_DIR" >&2; exit 1; }
+
+cd "$(dirname "$0")/.."
+
+display="uxivil-headless-$$-${RANDOM}"
+socket="$XDG_RUNTIME_DIR/$display"
+log="$(mktemp "${TMPDIR:-/tmp}/uxivil-headless.XXXXXX.log")"
+
+compositor=""
+cleanup() {
+  [ -n "$compositor" ] && kill -- "-$compositor" 2>/dev/null || true
+  [ -n "$compositor" ] && wait "$compositor" 2>/dev/null || true
+  rm -f "$socket" "$socket.lock" "$log"
+}
+trap cleanup EXIT INT TERM
+
+unset WAYLAND_SOCKET
+if command -v weston >/dev/null; then launch=(weston); else launch=(nix develop --command weston); fi
+setsid "${launch[@]}" --backend=headless --socket="$display" --width=1280 --height=1024 --no-config >"$log" 2>&1 &
+compositor=$!
+
+for _ in $(seq 80); do
+  [ -S "$socket" ] && break
+  kill -0 "$compositor" 2>/dev/null || { echo "compositor exited:" >&2; cat "$log" >&2; exit 1; }
+  sleep 0.25
+done
+[ -S "$socket" ] || { echo "no wayland socket at $socket" >&2; cat "$log" >&2; exit 1; }
+
+export WAYLAND_DISPLAY="$display"
+export GDK_BACKEND=wayland
+"$@"

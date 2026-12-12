@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+out="$(dirname "$0")/../crates/uxivil-core/src/emoji/data.rs"
+src="${1:-}"
+if [ -z "$src" ]; then
+    src="$(nix build --no-link --print-out-paths nixpkgs#unicode-emoji)/share/unicode/emoji/emoji-test.txt"
+fi
+awk '
+/^# group: / { group = substr($0, 10); started[group] = 0; next }
+/^#/ { next }
+/; fully-qualified/ {
+    h = index($0, "#")
+    tail = substr($0, h + 2)
+    split(tail, bits, " ")
+    glyph = bits[1]
+    name = tail
+    sub(/^[^ ]+ +E[0-9.]+ +/, "", name)
+    if (name ~ /skin tone/) next
+    if (!(group in seen)) { order[++n] = group; seen[group] = 1 }
+    gsub(/"/, "\\\"", name)
+    items[group] = items[group] sprintf("        Emoji { glyph: \"%s\", name: \"%s\" },\n", glyph, name)
+}
+END {
+    print "use super::{Emoji, Group};"
+    print ""
+    print "pub const GROUPS: &[Group] = &["
+    for (i = 1; i <= n; i++) {
+        g = order[i]
+        printf "    Group {\n        label: \"%s\",\n        items: &[\n", g
+        printf "%s", items[g]
+        print "        ],"
+        print "    },"
+    }
+    print "];"
+}
+' "$src" > "$out"
+grep -c "Emoji {" "$out"

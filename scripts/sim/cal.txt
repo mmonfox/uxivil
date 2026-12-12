@@ -1,0 +1,12 @@
+open cal
+tick 900
+assert page=cal
+shot 1-one-event
+
+click 280 148
+tick 900
+shot 2-no-events
+
+click 398 210
+tick 900
+shot 3-three-events

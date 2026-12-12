@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+nix develop -c cargo build --release -p uxivil-shell 2>&1 | grep -E '^(error|warning)|-->|Finished' || true
+pkill -x uxivil || true
+if ! pgrep -f "scripts/run" >/dev/null; then
+  setsid -f ./scripts/run
+fi
+for _ in $(seq 40); do hyprctl layers | grep -q uxivil && break; timeout 0.25 tail -f /dev/null || true; done
+hyprctl layers | grep -i uxivil || { echo "NOT RUNNING"; tail -20 /tmp/uxivil.log; exit 1; }

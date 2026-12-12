@@ -1,0 +1,8 @@
+[package]
+name = "uxivil-model"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+uxivil-core = { path = "../uxivil-core" }
