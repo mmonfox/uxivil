@@ -3,6 +3,21 @@
 A Rust desktop shell for Wayland: bar, control center, notifications, OSD, launcher.
 Goal: phone-grade UX on a Linux desktop.
 
+![The island bar](docs/screenshots/01-island.png)
+
+<p>
+<img src="docs/screenshots/02-panel.png" width="32%" alt="Control center">
+<img src="docs/screenshots/04-calendar.png" width="32%" alt="Calendar">
+<img src="docs/screenshots/05-notifications.png" width="32%" alt="Notifications">
+</p>
+<p>
+<img src="docs/screenshots/03-launcher.png" width="32%" alt="Launcher">
+<img src="docs/screenshots/07-wifi.png" width="32%" alt="Wi-Fi">
+<img src="docs/screenshots/06-settings.png" width="32%" alt="Settings">
+</p>
+
+Rendered by the headless simulator (`uxivil-sim`, see [docs/SIM.md](docs/SIM.md)) with its sample data.
+
 ## What exists
 
 - **Island bar**: auto-hides to a hairline at the top center; dwell on it to reveal. Clock, layout
